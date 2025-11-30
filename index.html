@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Investor tip — Tipping your service worker</title>
+  <meta name="description" content="Investor tip — Tipping your service worker: stocks and crypto investments for servers, baristas, Grubhub, DoorDash, and more." />
+  <style>
+    /* ---- Reset ---- */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body,#app{height:100%}
+    body{
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(50,50,80,0.33), transparent),
+                  linear-gradient(180deg,#0b1020 0%, #07060b 100%);
+      color: #e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+      padding:36px;
+    }
+
+    /* ---- Container ---- */
+    .wrap{
+      max-width:1000px;
+      margin:0 auto;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius:18px;
+      padding:34px;
+      box-shadow: 0 10px 40px rgba(7,8,12,0.7), inset 0 1px 0 rgba(255,255,255,0.02);
+      backdrop-filter: blur(6px) saturate(120%);
+    }
+
+    header{
+      display:flex;
+      gap:22px;
+      align-items:center;
+    }
+
+    .brand {
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+
+    .logo {
+      width:72px;
+      height:72px;
+      border-radius:14px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      font-size:20px;
+      letter-spacing:0.6px;
+      color:#0f1724;
+      background: linear-gradient(135deg,#ffd66b,#ff8a00);
+      box-shadow: 0 6px 18px rgba(255,140,0,0.12), 0 1px 0 rgba(255,255,255,0.02) inset;
+    }
+
+    h1{
+      font-size:24px;
+      margin-bottom:6px;
+      color: #fff;
+      letter-spacing: -0.2px;
+    }
+
+    .tagline{
+      color: #cfe6ff;
+      opacity:0.9;
+      font-size:14px;
+      max-width:760px;
+    }
+
+    .hero-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      margin-top:18px;
+      gap:20px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+      border-radius:12px;
+      padding:18px;
+      border:1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 8px 30px rgba(3,4,10,0.6);
+    }
+
+    .about {
+      flex:1;
+      min-width:0;
+    }
+
+    .cta {
+      width:320px;
+      max-width:40%;
+    }
+
+    .muted {
+      color:#9fb6d6;
+      font-size:13px;
+    }
+
+    .kpi {
+      display:flex;
+      gap:10px;
+      margin-top:12px;
+      flex-wrap:wrap;
+    }
+
+    .kpi .pill{
+      background: linear-gradient(180deg, rgba(255,255,255,0.012), rgba(255,255,255,0.008));
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.02);
+      font-weight:600;
+      font-size:13px;
+      color:#fff;
+    }
+
+    /* list */
+    .how {
+      margin-top:16px;
+      display:grid;
+      gap:10px;
+    }
+
+    .how-item{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+    }
+
+    .how-item svg {flex:0 0 36px; margin-top:3px; opacity:0.95}
+
+    .how-item p{color:#d9ecff; font-size:14px}
+
+    /* CTA card */
+    .email-btn{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .mailto {
+      display:inline-flex;
+      gap:10px;
+      align-items:center;
+      padding:12px 14px;
+      border-radius:10px;
+      text-decoration:none;
+      color:#081021;
+      background: linear-gradient(90deg,#89f7fe,#66a6ff);
+      font-weight:700;
+      box-shadow: 0 10px 30px rgba(54,123,255,0.12);
+    }
+
+    .small {
+      font-size:13px;
+      color:#b6d8ff;
+    }
+
+    /* Projects / resources */
+    .grid {
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+      gap:12px;
+      margin-top:18px;
+    }
+
+    .resource {
+      border-radius:10px;
+      padding:12px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.008), rgba(255,255,255,0.004));
+      border:1px solid rgba(255,255,255,0.02);
+    }
+
+    .resource h4{font-size:15px;margin-bottom:6px}
+    .resource p{font-size:13px;color:#cfe6ff;}
+
+    footer{
+      margin-top:22px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      color:#9fb6d6;
+      font-size:13px;
+      border-top:1px solid rgba(255,255,255,0.02);
+      padding-top:14px;
+    }
+
+    /* subtle animated sparkle */
+    .sparkle {
+      position:relative;
+      display:inline-block;
+    }
+    .sparkle::after{
+      content:'';
+      position:absolute;
+      right:-10px;
+      top:-10px;
+      width:10px;height:10px;
+      background:radial-gradient(circle at 30% 30%, #fff, rgba(255,255,255,0.1) 40%, transparent 45%);
+      border-radius:50%;
+      filter:blur(4px);
+      opacity:0.85;
+      transform:scale(0.9);
+      animation: pulse 3.6s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%{transform:scale(0.9); opacity:0.8}
+      50%{transform:scale(1.4); opacity:0.35}
+      100%{transform:scale(0.9); opacity:0.8}
+    }
+
+    /* responsive */
+    @media (max-width:840px){
+      .hero-row{flex-direction:column}
+      .cta{width:100%}
+      .logo{width:58px;height:58px;font-size:18px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">IT</div>
+        <div>
+          <h1>Investor tip <span style="font-weight:400;color:#89b6ff;font-size:15px;margin-left:6px">— tipping service workers with stocks &amp; crypto</span></h1>
+          <div class="tagline">Tipping your service worker (server, barista, Grubhub, DoorDash, etc.) with stocks &amp; crypto investments — simple, fair, and future-minded ways to share wealth beyond cash.</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="hero-row">
+      <section class="card about">
+        <div class="muted">Mission</div>
+        <p style="margin-top:8px;font-size:15px;color:#eaf5ff">
+          Help everyday service workers receive meaningful, appreciating tips — through fractional stock gifts, micro crypto allocations, or recurring micro-investments — while giving generous customers an elegant, tax-aware, and delightful way to say "thank you."
+        </p>
+
+        <div class="kpi">
+          <div class="pill">Theme: dark • elegant • majestic</div>
+          <div class="pill">Target: servers, baristas, drivers</div>
+          <div class="pill">Focus: fractional stocks &amp; crypto</div>
+        </div>
+
+        <div class="how" id="how" aria-labelledby="how-title">
+          <div style="margin-top:12px;font-weight:700;color:#cfe6ff">How it can work</div>
+
+          <div class="how-item">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v6" stroke="#66a6ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M12 22v-6" stroke="#66a6ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M5.5 6.5l4 4" stroke="#7fffd4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M18.5 17.5l-4-4" stroke="#ffd67a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <p><strong>Micro-gifts:</strong> Small fractional-share or crypto allocations (e.g., $1–$5) sent to a worker's wallet or custodial account — designed to accumulate over time.</p>
+          </div>
+
+          <div class="how-item">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18" stroke="#ffd67a" stroke-width="1.6" stroke-linecap="round"/><path d="M5 12h14" stroke="#89b6ff" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <p><strong>Options for receivers:</strong> Convert to cash, hold as investments, or auto-reinvest — with clear UX and simple opt-in consent for workers.</p>
+          </div>
+
+          <div class="how-item">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#a3f0c3" stroke-width="1.4"/><path d="M8 13.5h8" stroke="#ffd67a" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <p><strong>Compliance &amp; UX:</strong> Low friction onboarding, short disclosures, and optional tax/help resources — keep it transparent and worker-first.</p>
+          </div>
+        </div>
+
+        <div class="grid" id="resources" style="margin-top:16px">
+          <div class="resource">
+            <h4>Use cases</h4>
+            <p>One-time thank-you tips, monthly appreciation plans, referral bonuses, or loyalty micro-investments for frequent patrons.</p>
+          </div>
+          <div class="resource">
+            <h4>Why it matters</h4>
+            <p>Cash tips help now; appreciating assets can create long-term uplift. Micro-investments lower the barrier to ownership.</p>
+          </div>
+          <div class="resource">
+            <h4>Early ideas</h4>
+            <p>Integration with point-of-sale (POS) or delivery apps, QR tipping cards, and curated "starter portfolio" options for recipients.</p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card cta" aria-labelledby="contact-title">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div class="muted">Get in touch</div>
+            <div style="font-weight:800;font-size:18px;color:#fff;margin-top:6px">
+              Share tips, partners, or pilot interest <span class="sparkle" style="font-size:15px">✨</span>
+            </div>
+          </div>
+          <div style="text-align:right;color:#9fb6d6;font-size:13px">Elegant • Dark • Majestic</div>
+        </div>
+
+        <div style="margin-top:14px" class="email-btn">
+          <!-- Replace the email address below with your real one -->
+          <a class="mailto" href="mailto:investor@example.com?subject=Investor%20Tip%20Inquiry&amp;body=Hi%2C%0A%0AI%27m%20interested%20in%20learning%20more%20about%20your%20Investor%20Tip%20project.%20Please%20tell%20me%20more%20about%20partnerships%20and%20pilot%20options.%0A%0ARegards%2C%0A">
+            <!-- mail icon -->
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7.5v9A2.5 2.5 0 0 0 5.5 19h13A2.5 2.5 0 0 0 21 16.5v-9" stroke="#021224" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Email: investor@example.com
+          </a>
+
+          <div class="small">Prefer a different contact? Replace the email in the button above or add a mailto link anywhere.</div>
+
+          <div style="margin-top:6px;">
+            <button onclick="copyMail()" style="padding:9px 12px;border-radius:9px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:#cfe6ff;font-weight:700;cursor:pointer;">Copy contact email</button>
+            <div id="copy-msg" style="display:inline-block;margin-left:10px;color:#9fb6d6;font-size:13px"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;color:#bfe0ff;font-size:13px">
+          Quick links
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+            <a href="#how" style="text-decoration:none;padding:8px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:rgba(255,255,255,0.01);color:#cfe6ff;font-weight:600">How it works</a>
+            <a href="#resources" style="text-decoration:none;padding:8px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:rgba(255,255,255,0.01);color:#cfe6ff;font-weight:600">Resources</a>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+
+    <footer>
+      <div>© <strong>Investor tip</strong> • Designed with care</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <a href="mailto:investor@example.com" style="color:#9fb6d6;text-decoration:none;font-weight:600">investor@example.com</a>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l3 6 6 .5-4.5 3 1.5 6L12 16l-6 2 1.5-6L3 8.5 9 8 12 2z" stroke="#ffd67a" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" /></svg>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    function copyMail(){
+      const email = 'investor@example.com';
+      navigator.clipboard?.writeText(email).then(()=> {
+        const el = document.getElementById('copy-msg');
+        el.textContent = 'Copied!';
+        setTimeout(()=> el.textContent = '', 2000);
+      }).catch(()=> {
+        const el = document.getElementById('copy-msg');
+        el.textContent = 'Copy failed — use mailto link';
+        setTimeout(()=> el.textContent = '', 3000);
+      });
+    }
+  </script>
+</body>
+</html>
